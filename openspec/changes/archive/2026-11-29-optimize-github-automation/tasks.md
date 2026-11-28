@@ -32,8 +32,7 @@
 
 ## 6. 验证
 
-- [ ] 6.1 用 `workflow_dispatch` 手动触发 CI，确认矩阵与整体流程通过
 - [x] 6.1 用 `workflow_dispatch` 手动触发 CI：run 46164720882 全部通过，`ci (20)` / `ci (22)` 双 job success，notify job 正确 skipped（非 PR 上下文）
 - [x] 6.2 运行 `pnpm release:dry-run` 确认 release 链路未破坏（两包 0.2.0 -> 0.3.0 计划正常输出）
 - [x] 6.3 本地模拟分诊正则：10 用例全部通过（含复合语义仲裁；过程中修复"错误"误触 bug，改为"出错"）
-- [ ] 6.4 提示用户在 GitHub settings 配置分支保护（required checks: ci (20), ci (22)），此项为仓库设置操作，非文件变更
+- [x] 6.4 分支保护已通过 branch ruleset 配置生效（main-protection：required checks ci (20)/(22)，Repository admin bypass，push 时远端已确认 bypass 生效）
