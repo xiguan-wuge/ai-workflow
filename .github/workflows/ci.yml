@@ -3,11 +3,26 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '.github/**'
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  issues: write
 
 jobs:
   ci:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
 
     steps:
       - name: Checkout code
@@ -21,7 +36,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -33,8 +48,12 @@ jobs:
       - name: Type check components
         run: pnpm --filter @ai-workflow/components exec vue-tsc --noEmit
 
+  notify-failure:
+    needs: ci
+    if: failure() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
       - name: Mark CI failure on PR
-        if: failure()
         uses: actions/github-script@v7
         with:
           script: |
@@ -55,5 +74,27 @@ jobs:
               issue_number: prNumber,
               body: `CI checks failed on [this run](${runUrl}). The \`ci-failed\` label has been added.
 
-            An automated fix agent will attempt to resolve this. If the issue persists after 3 attempts, manual intervention will be required.`
+            Maintainers will review the failure. Please check the logs and push a fix.`
             });
+
+  notify-success:
+    needs: ci
+    if: success() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clear stale ci-failed label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+
+            try {
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                name: 'ci-failed'
+              });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }

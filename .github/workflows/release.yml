@@ -1,6 +1,9 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -103,7 +106,7 @@ jobs:
           const manifest = require('./.release-manifest.json')
 
           for (const release of manifest.releases) {
-            execFileSync('pnpm', ['--filter', release.name, 'publish', '--access', 'public', '--no-git-checks'], {
+            execFileSync('pnpm', ['--filter', release.name, 'publish', '--access', 'public', '--provenance', '--no-git-checks'], {
               stdio: 'inherit',
               env: process.env
             })

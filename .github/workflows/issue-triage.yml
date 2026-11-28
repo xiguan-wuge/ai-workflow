@@ -22,37 +22,34 @@ jobs:
             const body = (issue.body || '').toLowerCase();
             const text = title + ' ' + body;
 
-            const labels = [];
+            // 优先级仲裁：bug > question > enhancement > documentation，只打最高的一个
+            const categories = [
+              { label: 'bug', pattern: /bug|fix|broken|error|fail|not working|doesn't work|incorrect|报错|出错|修复|失效|无法|崩溃|异常/i },
+              { label: 'question', pattern: /question|how do i|how to|help|怎么|如何|请教|咨询/i },
+              { label: 'enhancement', pattern: /feat|feature|enhancement|request|would like|wish|suggest|建议|功能|支持|需求|希望/i },
+              { label: 'documentation', pattern: /docs|documentation|typo|readme|文档|说明|拼写/i }
+            ];
 
-            if (/bug|fix|broken|error|fail|not working|doesn't work|incorrect/i.test(text)) {
-              labels.push('bug');
-            }
-            if (/feat|feature|enhancement|request|would like|wish|suggest/i.test(text)) {
-              labels.push('enhancement');
-            }
-            if (/docs|documentation|typo|readme|doc /i.test(text)) {
-              labels.push('documentation');
-            }
-            if (/question|how do i|how to|help/i.test(text)) {
-              labels.push('question');
-            }
-
-            if (labels.length === 0) {
-              labels.push('needs-triage');
+            let label = 'needs-triage';
+            for (const category of categories) {
+              if (category.pattern.test(text)) {
+                label = category.label;
+                break;
+              }
             }
 
             await github.rest.issues.addLabels({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: issue.number,
-              labels: labels
+              labels: [label]
             });
 
             const docsUrl = process.env.DOCS_URL;
 
             const welcome = `Thanks for opening this issue, @${issue.user.login}!
 
-            I've automatically applied the following labels: ${labels.map(l => '`' + l + '`').join(', ')}
+            I've automatically applied the following label: \`${label}\`
 
             For bugs, please make sure to include:
             - Steps to reproduce

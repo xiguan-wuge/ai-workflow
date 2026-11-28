@@ -4,7 +4,7 @@
 
 - Vue 3 + TypeScript + VitePress monorepo, managed by pnpm
 - Packages: `@ai-workflow/components` (Vue components), `@ai-workflow/utils`
-- CI: `ci.yml` (PR checks), `release.yml` (tags), `docs.yml` (main branch)
+- CI: `ci.yml` (PR checks, Node 20/22 matrix; failure adds `ci-failed` label for maintainer review), `release.yml` (tag push `v*` + manual dispatch), `docs.yml` (main branch)
 - Docs auto-deploy to GitHub Pages on push to main
 
 ## Common Commands
